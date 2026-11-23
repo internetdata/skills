@@ -1,0 +1,35 @@
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData Skills
+
+[![license](https://img.shields.io/github/license/internetdata/skills)](LICENSE)
+
+The official [InternetData](https://internetdata.io) skills for coding agents: Claude Code, Codex, Cursor, Gemini CLI and the rest that read [Agent Skills](https://agentskills.io).
+
+## Getting Started
+
+```console
+npx skills add internetdata/skills
+```
+
+The [skills](https://skills.sh) CLI asks which agents to install them into, and copies each skill into that agent's skills folder. The skills are plain Markdown and run nothing themselves.
+
+## What's in it
+
+- `example`: <what it does, in one line>.
+
+## What it sends
+
+Nothing, until your agent writes code that calls the InternetData API, and your app then sends that API the addresses it checks, with the key you give it. Our privacy policy is at https://internetdata.io/privacy, and questions go to support@internetdata.io.
+
+## Other Libraries
+
+There are official InternetData client libraries available for many languages including PHP, Python, Go, Java, and Ruby. See our GitHub at https://github.com/internetdata for more.
+
+## About InternetData
+
+Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
+
+[<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="64"/>](https://internetdata.io/)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
