@@ -14,7 +14,7 @@ The [skills](https://skills.sh) CLI asks which agents to install them into, and 
 
 ## What's in it
 
-- `example`: <what it does, in one line>.
+- `screen-signups`: adds a sign-up check to a Next.js, Express, Better Auth, Django, Laravel or Rails app, refusing accounts from Tor exits, relays and hosting networks (and VPNs and residential proxies, with a paid key) through our official libraries, and from the countries you name. It fails open, so an outage of ours never stops a sign-up.
 
 ## What it sends
 
