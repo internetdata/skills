@@ -1,13 +1,13 @@
 ---
 name: screen-signups
-description: Adds an InternetData check to an app's sign-up, so accounts from Tor exits and relays (and hosting networks, VPNs and residential proxies, with a key) are refused, using the official library for Next.js, Express, Better Auth, Django, Laravel or Rails. Use when someone wants to block sign-ups from Tor, VPNs, proxies, datacenters or some countries, stop fake or duplicate accounts, or add an IP check to a registration form.
+description: Adds an InternetData check to an app's sign-up, so accounts from Tor exits and relays (and hosting networks, VPNs and residential proxies, on a paid plan) are refused, using the official library for Next.js, Express, Better Auth, Django, Laravel or Rails. Use when someone wants to block sign-ups from Tor, VPNs, proxies, datacenters or some countries, stop fake or duplicate accounts, or add an IP check to a registration form.
 ---
 
 # Screen sign-ups by network and country
 
 Check the address only where an account is created, never on every page, and let the sign-up through when the lookup fails: an outage of ours should not stop anyone registering.
 
-1. Find the handler that creates the account (a form action, a `POST` route, an auth library's sign-up endpoint) and the framework, then add the matching block below. Read the key from `INTERNETDATA_API_KEY`. Without one, lookups run on the free plan, which answers the country, the network, `is_tor` and `is_relay` up to a daily allowance; the network's type (`asn.type`) comes with a paid plan or a free key's first lookups each day.
+1. Find the handler that creates the account (a form action, a `POST` route, an auth library's sign-up endpoint) and the framework, then add the matching block below. Read the key from `INTERNETDATA_API_KEY`. Without one, lookups run on the free plan, which answers the country, the network, `is_tor` and `is_relay` on each address's quota, and a free key answers the same on its organization's quota; the network's type (`asn.type`) comes with a paid plan.
 2. Work out where the client's address comes from before trusting it. Behind a proxy or CDN the socket peer is the proxy, so set the framework's trusted-proxy option, or read the header the edge overwrites (`CF-Connecting-IP` on Cloudflare). Never take the left-most `X-Forwarded-For` an edge of yours doesn't overwrite: the caller wrote it.
 3. To refuse countries too, ask which, and add one more entry with their two-letter codes, `{ location: { country: ['CU', 'IR'] } }` in a condition, or a check of `location.country` where the block compares fields itself. Never pick the countries yourself.
 4. With a paid key, offer to add VPNs and residential proxies (`is_vpn` and `is_resproxy`, `isVpn` and `isResproxy` in JavaScript and PHP). The free plan doesn't answer them, so on it they never match.
