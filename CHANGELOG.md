@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.1 - 2026-12-07
+
+### Fixes
+
+- screen-signups: no quota without a key, and past a free key's the sign-up goes through ([`a436aa7`](https://github.com/internetdata/skills/commit/a436aa7f4290afa01dd55521092c6f71c2ffad45))
+
 ## 1.0.0 - 2026-12-07
 
 ### Features
