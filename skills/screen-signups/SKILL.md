@@ -19,9 +19,17 @@ Check the address only where an account is created, never on every page, and let
 
 ```ts
 // proxy.ts
-import { createProxy } from 'internetdata-next';
+import { createProxy, xffIpSelector } from 'internetdata-next';
 
-export const proxy = createProxy({ apiKey: process.env.INTERNETDATA_API_KEY });
+export const proxy = createProxy({
+    apiKey: process.env.INTERNETDATA_API_KEY,
+    // The right-most X-Forwarded-For entry, the address the one proxy in front of you saw (Vercel, or nginx with
+    // $proxy_add_x_forwarded_for). The left-most is whatever the caller sent. On Cloudflare:
+    // headerIpSelector('CF-Connecting-IP').
+    ipSelector: xffIpSelector({ depth: 1 }),
+    // The form posts to the page, so a page view costs no lookup.
+    skip: (request) => request.method !== 'POST',
+});
 export const config = { matcher: ['/signup'] };
 ```
 
@@ -30,8 +38,10 @@ export const config = { matcher: ['/signup'] };
 import { headers } from 'next/headers';
 import { readLookup } from 'internetdata-next';
 
+const lookup = readLookup(await headers());
+if (lookup?.error) console.warn('internetdata unavailable:', lookup.error);
 // `result` is the answer as the API serves it, in snake_case.
-const result = readLookup(await headers())?.result;
+const result = lookup?.result;
 if (result?.is_tor || result?.is_relay || result?.asn?.type === 'hosting') {
     return { error: 'Please turn off your VPN or proxy to create an account.' };
 }
@@ -53,31 +63,28 @@ app.post('/signup', internetdata({
 
 ## Better Auth
 
-`npm install @internetdata/internetdata`, then a `before` hook on the sign-up endpoints:
+`npm install internetdata-better-auth`, and add its plugin, which checks each sign-up:
 
 ```ts
 import { betterAuth } from 'better-auth';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { InternetData } from '@internetdata/internetdata';
-
-const internetdata = new InternetData({ apiKey: process.env.INTERNETDATA_API_KEY, timeoutMs: 2000 });
+import { internetdata } from 'internetdata-better-auth';
 
 export const auth = betterAuth({
-    hooks: {
-        before: createAuthMiddleware(async (ctx) => {
-            if (!ctx.path.startsWith('/sign-up')) return;
-            const ip = ctx.headers?.get('cf-connecting-ip') ?? ctx.headers?.get('x-real-ip');
-            if (!ip) return;
-            const result = await internetdata.lookup(ip).catch(() => null);
-            if (result?.isTor || result?.isRelay || result?.asn?.type === 'hosting') {
-                throw new APIError('FORBIDDEN', { message: 'Please turn off your VPN or proxy to create an account.' });
-            }
-        }),
+    advanced: {
+        // The one header your own edge writes: x-real-ip from an nginx you run, cf-connecting-ip on Cloudflare.
+        ipAddress: { ipAddressHeaders: ['x-real-ip'] },
     },
+    plugins: [
+        internetdata({
+            apiKey: process.env.INTERNETDATA_API_KEY,
+            blockCondition: [{ isTor: true }, { isRelay: true }, { asn: { type: 'hosting' } }],
+            message: 'Please turn off your VPN or proxy to create an account.',
+        }),
+    ],
 });
 ```
 
-Use the header the app's own edge sets: `cf-connecting-ip` on Cloudflare, `x-real-ip` from an nginx you run.
+Name only a header the edge overwrites, never one a caller could send past it. With no `ipAddressHeaders`, Better Auth reads `X-Forwarded-For`, and the plugin checks its right-most entry. A lookup waits at most 2.5 seconds, isn't retried, and a failed one is logged through Better Auth's logger.
 
 ## Django
 
@@ -122,18 +129,28 @@ Route::post('register', [RegisteredUserController::class, 'store'])
 # config/application.rb
 config.internetdata = {
   api_key: ENV["INTERNETDATA_API_KEY"],
-  skip: ->(request) { !request.path.start_with?("/signup") },
+  # Rails routes //signup to the same action, so squeeze the slashes before comparing.
+  skip: ->(request) { !request.path.squeeze("/").start_with?("/signup") },
 }
+```
+
+```ruby
+# config/initializers/forwarded_headers.rb
+# Rack 3 reads Forwarded before X-Forwarded-For, and a proxy that writes only X-Forwarded-For (nginx) passes a
+# caller's own Forwarded through. Drop this if your proxy writes Forwarded.
+Rack::Request.forwarded_priority = [:x_forwarded]
 ```
 
 ```ruby
 before_action :refuse_network, only: :create
 
 def refuse_network
-  result = InternetData::Rails.lookup(request)&.result
+  lookup = InternetData::Rails.lookup(request)
+  Rails.logger.warn("internetdata unavailable: #{lookup.error}") if lookup&.error
+  result = lookup&.result
   return unless result&.tor? || result&.relay? || result&.asn&.dig("type") == "hosting"
 
-  redirect_back fallback_location: "/", alert: "Please turn off your VPN or proxy to create an account."
+  render json: { error: "Please turn off your VPN or proxy to create an account." }, status: :forbidden
 end
 ```
 
