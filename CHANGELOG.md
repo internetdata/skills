@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.2 - 2026-12-20
+
+### Fixes
+
+- screen-signups: close three ways a sign-up got past the check ([`daa83fe`](https://github.com/internetdata/skills/commit/daa83fe9673359f9ccc00c49ceb498a9751bf2e6))
+
 ## 1.0.1 - 2026-12-07
 
 ### Fixes
