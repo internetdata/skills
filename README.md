@@ -1,8 +1,8 @@
-# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData Skills
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=skills) InternetData Skills
 
 [![license](https://img.shields.io/github/license/internetdata/skills)](LICENSE)
 
-The official [InternetData](https://internetdata.io) skills for coding agents: Claude Code, Codex, Cursor, Gemini CLI and the rest that read [Agent Skills](https://agentskills.io).
+The official [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=skills) skills for coding agents: Claude Code, Codex, Cursor, Gemini CLI and the rest that read [Agent Skills](https://agentskills.io).
 
 ## Getting Started
 
@@ -19,7 +19,7 @@ The [skills](https://skills.sh) CLI asks which agents to install them into, and 
 
 ## What it sends
 
-Nothing, until your agent writes code that calls the InternetData API, and your app then sends that API the addresses it checks, with the key you give it. Our privacy policy is at https://internetdata.io/privacy, and questions go to support@internetdata.io.
+Nothing, until your agent writes code that calls the InternetData API, and your app then sends that API the addresses it checks, with the key you give it. Our privacy policy is at [internetdata.io/privacy](https://internetdata.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=skills), and questions go to support@internetdata.io.
 
 ## Other Libraries
 
@@ -29,7 +29,7 @@ There are official InternetData client libraries available for many languages in
 
 Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=skills)
 
 ## License
 
