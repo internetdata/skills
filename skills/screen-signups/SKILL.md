@@ -1,6 +1,6 @@
 ---
 name: screen-signups
-description: Adds an InternetData check to an app's sign-up, so accounts from Tor exits and relays (and hosting networks, VPNs and residential proxies, on a paid plan) are refused, using the official library for Next.js, Express, Better Auth, Django, Laravel or Rails. Use when someone wants to block sign-ups from Tor, VPNs, proxies, datacenters or some countries, stop fake or duplicate accounts, or add an IP check to a registration form.
+description: Adds an InternetData check to an app's sign-up, so accounts from Tor nodes and relays (and hosting networks, VPNs and residential proxies, on a paid plan) are refused, using the official library for Next.js, Express, Better Auth, Django, Laravel or Rails. Use when someone wants to block sign-ups from Tor, VPNs, proxies, datacenters or some countries, stop fake or duplicate accounts, or add an IP check to a registration form.
 ---
 
 # Screen sign-ups by network and country
