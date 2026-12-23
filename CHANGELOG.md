@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.3 - 2026-12-23
+
+### Fixes
+
+- integrate-internetdata: read the packages' pages where they are now ([`04b3a6e`](https://github.com/internetdata/skills/commit/04b3a6e2a0152ba9e82593244936000655522ba6))
+- Say Tor node, not Tor exit: the check matches relays too ([`03bcf99`](https://github.com/internetdata/skills/commit/03bcf994ff692e45a481d1cd5ca64dddd186a5bb))
+
 ## 1.0.2 - 2026-12-20
 
 ### Fixes
