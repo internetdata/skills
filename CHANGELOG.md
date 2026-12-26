@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.4 - 2026-12-26
+
+### Fixes
+
+- screen-signups: let people on iCloud Private Relay, Cloudflare WARP and a company's gateway sign up, and look up the form's `POST` alone in Django and Rails ([`487ed23`](https://github.com/internetdata/skills/commit/487ed23eb211a11f8642f3a4115b83e6f02def0b))
+
 ## 1.0.3 - 2026-12-23
 
 ### Fixes
