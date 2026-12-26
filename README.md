@@ -15,7 +15,7 @@ The [skills](https://skills.sh) CLI asks which agents to install them into, and 
 ## What's in it
 
 - `integrate-internetdata`: adds InternetData to any app end to end, following our instructions for coding agents: the official middleware or SDK for its stack, the key read from the environment, the lookup where the app uses a visitor's country or network, and a test with two known addresses.
-- `screen-signups`: adds a sign-up check to a Next.js, Express, Better Auth, Django, Laravel or Rails app, refusing accounts from Tor nodes, relays and hosting networks (and VPNs and residential proxies, with a paid key) through our official libraries, and from the countries you name. It fails open, so an outage of ours never stops a sign-up.
+- `screen-signups`: adds a sign-up check to a Next.js, Express, Better Auth, Django, Laravel or Rails app, refusing accounts from Tor nodes (and from hosting networks, VPNs and residential proxies, with a paid key) through our official libraries, and from the countries you name. People on iCloud Private Relay, Cloudflare WARP or a company's gateway still get in. It fails open, so an outage of ours never stops a sign-up.
 
 ## What it sends
 
