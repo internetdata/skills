@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.5 - 2026-12-29
+
+### Fixes
+
+- screen-signups: say which sign-ups Better Auth's plugin checks, and what to add for accounts made through Google or GitHub ([`60832a8`](https://github.com/internetdata/skills/commit/60832a84363b746a84a4b02f2d37964030506405))
+
 ## 1.0.4 - 2026-12-26
 
 ### Fixes
