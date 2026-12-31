@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.6 - 2026-12-31
+
+### Fixes
+
+- screen-signups: on Next.js, check a sign-up on whichever page it is posted to, and don't believe an answer that the visitor wrote. With the form on a second page, such as `/en/signup`, a Tor visitor could get past the check. If you added the check with an earlier version, run the skill again ([`1d3672e`](https://github.com/internetdata/skills/commit/1d3672e0106aa0dd0f9f0dae3f364f799350876a))
+- screen-signups: on Next.js, turn away a sign-up that no lookup was made for. A lookup that fails still lets people in ([`f9c850f`](https://github.com/internetdata/skills/commit/f9c850f9a91e95fe46ae83cede9cd896bf26d813))
+
 ## 1.0.5 - 2026-12-29
 
 ### Fixes
