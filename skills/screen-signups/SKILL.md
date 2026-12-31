@@ -22,7 +22,7 @@ Check the address only where an account is created, never on every page, and let
 // proxy.ts
 import { createProxy, xffIpSelector } from 'internetdata-next';
 
-// Every page with the sign-up form on it: this takes `/signup`, `/signup/` and `/en/signup`.
+// Every address a sign-up is posted to: this takes `/signup`, `/signup/` and `/en/signup`.
 const signUpPages = /\/signup\/?$/;
 
 export const proxy = createProxy({
@@ -31,7 +31,7 @@ export const proxy = createProxy({
     // $proxy_add_x_forwarded_for). The left-most is whatever the caller sent. On Cloudflare:
     // headerIpSelector('CF-Connecting-IP').
     ipSelector: xffIpSelector({ depth: 1 }),
-    // The form posts to its page, so a page view and every other POST cost no lookup.
+    // A server action is posted to the page its form is on, so a page view and every other POST cost no lookup.
     skip: (request) => request.method !== 'POST' || !signUpPages.test(request.nextUrl.pathname),
 });
 // Every page, since the proxy is what takes off an x-internetdata header that the visitor wrote.
@@ -54,7 +54,9 @@ if (result && !result.is_relay && (result.is_tor || result.asn?.type === 'hostin
 }
 ```
 
-Name every page that holds the form in `signUpPages`, or the action turns its sign-ups away. Next can run a server action for a `POST` to a page that doesn't hold its form, so without the `!lookup` line someone could sign up unchecked by posting it elsewhere. Keep the `matcher` this wide too: `readLookup` believes whatever the `x-internetdata` header says, and only a page the proxy runs on has a visitor's own copy taken off.
+`signUpPages` has to match every address a sign-up is posted to, or the check turns away the sign-ups sent there. For a server action that's each page with the form on it. A form that submits with `fetch` posts to a Route Handler, so add its path, such as `/api/register`, and where a rewrite leads there, the path the browser asks for. The check goes at the top of that handler, and since a handler has to return a `Response`, both refusals become `NextResponse.json({ error: '...' }, { status: 403 })`.
+
+Next can run a server action for a `POST` to a page that doesn't hold its form, so without the `!lookup` line someone could sign up unchecked by posting it elsewhere. Keep the `matcher` this wide too: `readLookup` believes whatever the `x-internetdata` header says, and only a page the proxy runs on has a visitor's own copy taken off.
 
 Next passes on only the first 10 MB of a body that goes through a proxy. If the app takes larger uploads, raise `experimental.proxyClientMaxBodySize` (`middlewareClientMaxBodySize` on 15).
 
