@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.7 - 2026-12-31
+
+### Fixes
+
+- screen-signups: on Next.js, say what to change where the form posts to a Route Handler, such as `/api/register`. Following 1.0.6 there turned every sign-up away ([`aa8f40b`](https://github.com/internetdata/skills/commit/aa8f40b2206049e0c1d8f0efaaea50872fabde3e))
+- screen-signups: in Django and Rails, check a sign-up under a language's path, such as `/en/signup`, and log an error for one that isn't checked ([`441d5d7`](https://github.com/internetdata/skills/commit/441d5d744c604ac7f0c142b0435c20c2c5033fc0))
+- screen-signups: a Rails app on Rack 2 starts again ([`441d5d7`](https://github.com/internetdata/skills/commit/441d5d744c604ac7f0c142b0435c20c2c5033fc0))
+- screen-signups: on Next.js, keep a proxy the app already has, and name the VPN and proxy fields as the API does ([`441d5d7`](https://github.com/internetdata/skills/commit/441d5d744c604ac7f0c142b0435c20c2c5033fc0))
+- screen-signups: say what to trust behind a load balancer in Express, which other Better Auth sign-ups to add, and how to check a class-based or async view in Django ([`441d5d7`](https://github.com/internetdata/skills/commit/441d5d744c604ac7f0c142b0435c20c2c5033fc0))
+
 ## 1.0.6 - 2026-12-31
 
 ### Fixes
