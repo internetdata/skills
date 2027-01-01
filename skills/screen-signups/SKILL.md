@@ -61,9 +61,13 @@ if (result && !result.is_relay && (result.is_tor || result.asn?.type === 'hostin
 
 Next can run a server action for a `POST` to a page that doesn't hold its form, so without the `!lookup` line someone could sign up unchecked by posting it elsewhere. Keep the `matcher` this wide too: `readLookup` believes whatever the `x-internetdata` header says, and only a page the proxy runs on has a visitor's own copy taken off.
 
-Where the app has a proxy already, such as one for languages or sessions, keep it, widen its `matcher` to the one above and call this one from it: `createGuard` takes the same options, `const lookup = await guard(request)` looks the visitor up, and `guard.forward(request, lookup)` is the response that carries the answer to the app. Return that one for every request the proxy lets through, on every page. [Doing other work in the same proxy](https://github.com/internetdata/sdk-nodejs-nextjs#doing-other-work-in-the-same-proxy) shows it.
+Where the app has a proxy already, such as one for languages or sessions, call this one from it. `createGuard` takes the same options:
 
-Any other response that lets a request through needs care. `NextResponse.next()` and `NextResponse.rewrite(url)` send on the headers the visitor wrote, so someone on Tor could put a clean answer in `x-internetdata` and sign up with it. Copy the request's headers, delete `x-internetdata` from the copy and pass it along: `NextResponse.rewrite(url, { request: { headers } })`. The answer isn't in such a response, so on the sign-up's own path the check would turn everyone away. If a library builds the response there, hand it a `NextRequest` with that header deleted, and have the form post to a Route Handler whose path gets `guard.forward`.
+- `const lookup = await guard(request)` looks the visitor up, and `guard.forward(request, lookup)` is the response that carries the answer to the app. [Doing other work in the same proxy](https://github.com/internetdata/sdk-nodejs-nextjs#doing-other-work-in-the-same-proxy) shows it.
+- Widen its `matcher` to the one above. On a path the old one left out, such as an image or `/api`, skip the app's own logic and return `guard.forward`.
+- `guard.forward` makes a new response, so copy onto it the cookies and headers the app's proxy set, such as a refreshed session.
+- `NextResponse.next()` and `NextResponse.rewrite(url)` on their own send on the headers the visitor wrote, so someone on Tor could put a clean answer in `x-internetdata` and sign up with it. Where the proxy needs a rewrite, copy the request's headers, delete `x-internetdata` from the copy and pass it: `NextResponse.rewrite(url, { request: { headers } })`. A library that builds the response itself may not pass on headers you cleaned. Rebuild its response that way too.
+- A rewrite like that carries no answer, so on the sign-up's own path the check turns everyone away. Have the form post to a Route Handler there, and return `guard.forward` for its path.
 
 Next passes on only the first 10 MB of a body that goes through a proxy. If the app takes larger uploads, raise `experimental.proxyClientMaxBodySize` (`middlewareClientMaxBodySize` on 15).
 
@@ -141,7 +145,7 @@ INTERNETDATA = {
     # this out. On Cloudflare: header_ip_selector("CF-Connecting-IP").
     "ip_selector": xff_ip_selector(1),
     # This takes /signup, /signup/, /en/signup and /de/accounts/signup. Put the app's own path here if it's another, such
-    # as /signups or a step after /signup.
+    # as /signups or a step after /signup, or the check turns everyone away.
     "skip": lambda request: request.method != "POST" or not re.search(r"/signup/?$", request.path),
 }
 ```
@@ -164,8 +168,10 @@ def screened(view):
         found = lookup(request)
         if found and found.error:
             logger.warning("internetdata unavailable: %s", found.error)
+        # A failed lookup still leaves one here, with its error. None at all means that skip left this path out.
         if not found and request.method == "POST":
-            logger.error("internetdata: %s isn't checked, since skip in settings.py leaves it out", request.path)
+            logger.error("internetdata: no lookup for %s, so let skip in settings.py take it", request.path)
+            return JsonResponse({"error": "Please create your account on the sign-up page."}, status=403)
         result = found.result if found else None
         if result and not result.is_relay and (result.is_tor or result.asn.type == "hosting"):
             return JsonResponse({"error": "Please turn off your VPN or proxy to create an account."}, status=403)
@@ -213,8 +219,8 @@ if ($result && ! $result->isRelay && ($result->isTor || $result->asn->type === '
 # config/application.rb
 config.internetdata = {
   api_key: ENV["INTERNETDATA_API_KEY"],
-  # This takes /signup, /en/signup and /de/accounts/signup. Put the app's own path here if it's another: Devise posts
-  # to /users, and `resources :signups` to /signups.
+  # This takes /signup, /en/signup and /de/accounts/signup. Put the app's own path here if it's another, or
+  # the check turns everyone away: Devise posts to /users, and `resources :signups` to /signups.
   # Rails routes /signup.json and //signup to the same action, so allow a format and squeeze the slashes.
   skip: ->(request) { !request.post? || !request.path.squeeze("/").match?(%r{/signup(\.[^/]*)?/?\z}) },
 }
@@ -233,8 +239,12 @@ before_action :screen_signup, only: :create
 def screen_signup
   lookup = InternetData::Rails.lookup(request)
   Rails.logger.warn("internetdata unavailable: #{lookup.error}") if lookup&.error
-  Rails.logger.error("internetdata: #{request.path} isn't checked, since skip leaves it out") if lookup.nil?
-  result = lookup&.result
+  # A failed lookup still leaves one here, with its error. None at all means that skip left this path out.
+  if lookup.nil?
+    Rails.logger.error("internetdata: no lookup for #{request.path}, so let skip take it")
+    return render(json: { error: "Please create your account on the sign-up page." }, status: :forbidden)
+  end
+  result = lookup.result
   return if result.nil? || result.relay?
   return unless result.tor? || result.asn&.dig("type") == "hosting"
 
