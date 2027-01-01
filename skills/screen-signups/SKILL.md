@@ -32,10 +32,13 @@ export const proxy = createProxy({
     // headerIpSelector('CF-Connecting-IP'). With no proxy at all, the caller writes the whole header.
     ipSelector: xffIpSelector({ depth: 1 }),
     // A server action is posted to the page its form is on, so a page view and every other POST cost no lookup.
-    skip: (request) => request.method !== 'POST' || !signUpPages.test(request.nextUrl.pathname),
+    // x-action-forwarded marks an action Next itself sent on from another page, from the server's address.
+    skip: (request) => request.method !== 'POST' || !signUpPages.test(request.nextUrl.pathname)
+        || request.headers.has('x-action-forwarded'),
 });
-// Every page, since the proxy is what takes off an x-internetdata header that the visitor wrote.
-export const config = { matcher: ['/((?!_next/static/|_next/image$).*)'] };
+// Every page, since the proxy is what takes off an x-internetdata header that the visitor wrote. With a basePath, only
+// the '/' covers the home page.
+export const config = { matcher: ['/', '/((?!_next/static/).*)'] };
 ```
 
 ```ts
@@ -58,7 +61,9 @@ if (result && !result.is_relay && (result.is_tor || result.asn?.type === 'hostin
 
 Next can run a server action for a `POST` to a page that doesn't hold its form, so without the `!lookup` line someone could sign up unchecked by posting it elsewhere. Keep the `matcher` this wide too: `readLookup` believes whatever the `x-internetdata` header says, and only a page the proxy runs on has a visitor's own copy taken off.
 
-Where the app has a proxy already, such as one for languages or sessions, keep it and call this one from it: `createGuard` takes the same options, `const lookup = await guard(request)` looks the visitor up, and `guard.forward(request, lookup)` is the response that carries the answer to the app. A response the app's own proxy builds instead carries none, so the check would turn every sign-up away. [Doing other work in the same proxy](https://github.com/internetdata/sdk-nodejs-nextjs#doing-other-work-in-the-same-proxy) shows it.
+Where the app has a proxy already, such as one for languages or sessions, keep it, widen its `matcher` to the one above and call this one from it: `createGuard` takes the same options, `const lookup = await guard(request)` looks the visitor up, and `guard.forward(request, lookup)` is the response that carries the answer to the app. Return that one for every request the proxy lets through, on every page. [Doing other work in the same proxy](https://github.com/internetdata/sdk-nodejs-nextjs#doing-other-work-in-the-same-proxy) shows it.
+
+Any other response that lets a request through needs care. `NextResponse.next()` and `NextResponse.rewrite(url)` send on the headers the visitor wrote, so someone on Tor could put a clean answer in `x-internetdata` and sign up with it. Copy the request's headers, delete `x-internetdata` from the copy and pass it along: `NextResponse.rewrite(url, { request: { headers } })`. The answer isn't in such a response, so on the sign-up's own path the check would turn everyone away. If a library builds the response there, hand it a `NextRequest` with that header deleted, and have the form post to a Route Handler whose path gets `guard.forward`.
 
 Next passes on only the first 10 MB of a body that goes through a proxy. If the app takes larger uploads, raise `experimental.proxyClientMaxBodySize` (`middlewareClientMaxBodySize` on 15).
 
@@ -135,8 +140,9 @@ INTERNETDATA = {
     # The address the one proxy in front of you saw. Django reads no forwarded header by itself. With no proxy, leave
     # this out. On Cloudflare: header_ip_selector("CF-Connecting-IP").
     "ip_selector": xff_ip_selector(1),
-    # This takes /signup, /en/signup and /accounts/signup. Put the app's own path here if it's another.
-    "skip": lambda request: request.method != "POST" or not re.match(r"(/[^/]+)?/signup", request.path),
+    # This takes /signup, /signup/, /en/signup and /de/accounts/signup. Put the app's own path here if it's another, such
+    # as /signups or a step after /signup.
+    "skip": lambda request: request.method != "POST" or not re.search(r"/signup/?$", request.path),
 }
 ```
 
@@ -207,9 +213,10 @@ if ($result && ! $result->isRelay && ($result->isTor || $result->asn->type === '
 # config/application.rb
 config.internetdata = {
   api_key: ENV["INTERNETDATA_API_KEY"],
-  # This takes /signup and /en/signup. Put the app's own path here if it's another: Devise posts to /users.
-  # Rails routes //signup to the same action, so squeeze the slashes before comparing.
-  skip: ->(request) { !request.post? || !request.path.squeeze("/").match?(%r{\A(/[^/]+)?/signup}) },
+  # This takes /signup, /en/signup and /de/accounts/signup. Put the app's own path here if it's another: Devise posts
+  # to /users, and `resources :signups` to /signups.
+  # Rails routes /signup.json and //signup to the same action, so allow a format and squeeze the slashes.
+  skip: ->(request) { !request.post? || !request.path.squeeze("/").match?(%r{/signup(\.[^/]*)?/?\z}) },
 }
 ```
 
