@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.8 - 2027-01-01
+
+### Fixes
+
+- screen-signups: on Next.js, don't let a proxy the app already has pass on an answer that the visitor wrote. If your app has one and you added the check with an earlier version, run the skill again ([`5b23fd7`](https://github.com/internetdata/skills/commit/5b23fd76dd113f0b5493734c1fab26845da0d2b9), [`f193b5c`](https://github.com/internetdata/skills/commit/f193b5cc0731a031bafbd02cee2921e1e40da254))
+- screen-signups: on Next.js, cover the home page under a `basePath` and `/_next/image`, and refuse an action that Next sent on from another page ([`5b23fd7`](https://github.com/internetdata/skills/commit/5b23fd76dd113f0b5493734c1fab26845da0d2b9))
+- screen-signups: in Django and Rails, check a sign-up at any depth, such as `/de/accounts/signup`, and spend no lookup on a path that only starts that way, such as `/signup-newsletter` ([`5b23fd7`](https://github.com/internetdata/skills/commit/5b23fd76dd113f0b5493734c1fab26845da0d2b9))
+- screen-signups: in Django and Rails, refuse a sign-up that no lookup was made for. It was let in with a line in the log ([`f193b5c`](https://github.com/internetdata/skills/commit/f193b5cc0731a031bafbd02cee2921e1e40da254))
+
 ## 1.0.7 - 2026-12-31
 
 ### Fixes
